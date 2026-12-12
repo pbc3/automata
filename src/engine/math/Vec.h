@@ -40,4 +40,4 @@ namespace automata{
             return *this;
         }
     }
-}
+};
