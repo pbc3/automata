@@ -9,9 +9,22 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(automata
     src/fyp/main.cpp
     src/engine/core/exception.cpp
+    src/engine/core/log.cpp
+    src/engine/platform/win32_window.cpp
 )
 
-if(MSVC)
+target_include_directories(automata PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    target_compile_options(automata PRIVATE
+        /W4
+        /clang:-Wshadow
+        /clang:-Wshadow-all
+        /clang:-Werror=return-type
+    )
+elseif(MSVC)
     target_compile_options(automata PRIVATE
         /W4
         /we4715
@@ -21,6 +34,8 @@ else()
         -Wall
         -Wextra
         -Wpedantic
+        -Wshadow
+        -Wshadow-all
         -Werror=return-type
     )
 endif()
@@ -32,7 +47,10 @@ target_compile_definitions(automata PRIVATE
     WIN32_LEAN_AND_MEAN
 )
 
+target_include_directories(automata PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/external)
+
 target_link_libraries(automata PRIVATE
+    opengl32
     d3d12
     dxgi
     dxguid
