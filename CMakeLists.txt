@@ -8,7 +8,22 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(automata
     src/fyp/main.cpp
+    src/engine/core/exception.cpp
 )
+
+if(MSVC)
+    target_compile_options(automata PRIVATE
+        /W4
+        /we4715
+    )
+else()
+    target_compile_options(automata PRIVATE
+        -Wall
+        -Wextra
+        -Wpedantic
+        -Werror=return-type
+    )
+endif()
 
 target_compile_definitions(automata PRIVATE
     UNICODE
