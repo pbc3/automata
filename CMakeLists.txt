@@ -11,6 +11,7 @@ add_executable(automata
     src/engine/core/exception.cpp
     src/engine/core/log.cpp
     src/engine/platform/win32_window.cpp
+    src/fyp/world.cpp
 )
 
 target_include_directories(automata PRIVATE
@@ -60,6 +61,13 @@ target_link_libraries(automata PRIVATE
 
 add_custom_target(run
     COMMAND $<TARGET_FILE:automata>
+    DEPENDS automata
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    USES_TERMINAL
+)
+
+add_custom_target(run_headless
+    COMMAND $<TARGET_FILE:automata> --headless
     DEPENDS automata
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     USES_TERMINAL

@@ -1,20 +1,20 @@
-
+#pragma once
 namespace automata{
     struct Vec2{
         float x,y;
-        float dot(Vec2 rhs){
+        float dot(Vec2 rhs) const {
             return (x * rhs.x) + (y*rhs.y);
         }
-        Vec2 operator+(Vec2 rhs){
+        Vec2 operator+(Vec2 rhs) const {
             return Vec2{x+rhs.x,y+rhs.y};
         }
-        Vec2 operator-(Vec2 rhs){
+        Vec2 operator-(Vec2 rhs)const {
             return Vec2{x-rhs.x,y-rhs.y};
         }
-        Vec2 operator*(float s){
+        Vec2 operator*(float s) const{
             return {x*s,y*s};
         }
-        Vec2 operator/(float s){
+        Vec2 operator/(float s) const{
             s = 1.0/s;
             return {x*s,y*s};
         }
@@ -39,5 +39,5 @@ namespace automata{
             y*=s;
             return *this;
         }
-    }
+    };
 };

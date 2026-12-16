@@ -146,7 +146,6 @@ namespace automata{
     }
 
     bool Window::run(){
-        // glClearColor(0.0f, 0.0f, 1.0f, 1.0f);
         MSG msg{};
         automata::ensure(
             wglGetCurrentContext() != nullptr,

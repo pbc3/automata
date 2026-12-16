@@ -1,4 +1,4 @@
-
+#pragma once
 #include "engine/math/Vec.h"
 using Vec2 = automata::Vec2;
 
