@@ -1,9 +1,12 @@
 
 
-enum class Status{
-    RUNNING, FAILURE, SUCCESS
+enum class Status
+{
+    RUNNING,
+    FAILURE,
+    SUCCESS
 };
 
-struct behaviour_tree{
-
+struct behaviour_tree
+{
 };
