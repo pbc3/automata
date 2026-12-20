@@ -1,8 +1,11 @@
 #include <Windows.h>
 #include <iostream>
+#include <mutex>
 #include <sysinfoapi.h>
 #include <utility>
+#include <algorithm>
 
+#include "engine/core/opengl.h"
 #include "engine/core/error.h"
 #include "engine/core/exception.h"
 #include "engine/core/log.h"
@@ -62,8 +65,12 @@ int main(int argc, char **argv)
         if (!headless)
         {
             automata::Window window(width, height);
+            glClearColor(0.8, 0.5, 0.4, 1.0f);
             while (window.run())
             {
+            // glViewport(0, 0, 800, 600);
+                glClear(GL_COLOR_BUFFER_BIT);
+                window.swap_buffers();
             }
         }
 
@@ -79,7 +86,7 @@ int main(int argc, char **argv)
             }
         }
     }
-    
+
     catch (const automata::Exception &e)
     {
         std::println("{}", e);

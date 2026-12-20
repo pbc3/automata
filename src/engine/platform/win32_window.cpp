@@ -1,15 +1,6 @@
-#include <Windows.h>
+#include "win32_window.h"
+#include "engine/core/opengl.h"
 
-#include <GL/gl.h>
-#include <errhandlingapi.h>
-#include <wingdi.h>
-#include <winuser.h>
-
-#include "../external/opengl/glext.h"
-#include "../external/opengl/wglext.h"
-#include "engine/core/error.h"
-
-#include "engine/platform/win32_window.h"
 
 bool running = true;
 
@@ -39,7 +30,7 @@ LRESULT window_proc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 };
 
 template <class T>
-void resolve_wgl_function_pointers(T &fpn, const char *name)
+void resolve_gl_function(T &fpn, const char *name)
 {
     const auto addr = reinterpret_cast<T>(wglGetProcAddress(name));
     automata::ensure(addr, "Could not resolve wgl function : {}", name);
@@ -90,13 +81,18 @@ void resolve_wgl_functions(HINSTANCE instance)
         wglMakeCurrent(device_context, context) == TRUE, "wglMakeCurrent context failed {}", GetLastError());
     // todo - need to delete context. should probably write a AutoRelease / RAII thing for resources..
 
-    resolve_wgl_function_pointers(wglChoosePixelFormatARB, "wglChoosePixelFormatARB");
-    resolve_wgl_function_pointers(wglCreateContextAttribsARB, "wglCreateContextAttribsARB");
+    resolve_gl_function(wglChoosePixelFormatARB, "wglChoosePixelFormatARB");
+    resolve_gl_function(wglCreateContextAttribsARB, "wglCreateContextAttribsARB");
 
     // unbind
     automata::ensure(wglMakeCurrent(device_context, 0) == TRUE, "Could not unbind context {}", GetLastError());
     ReleaseDC(dummy_window, device_context);
     DestroyWindow(dummy_window);
+}
+
+void resolve_global_gl_funcs(){
+    #define RESOLVE(TYPE,NAME) resolve_gl_function(NAME,#NAME);
+    FOR_OGL_FUNC(RESOLVE);
 }
 
 void init_opengl(HDC device_context)
@@ -193,6 +189,7 @@ Window::Window(int width, int height)
     resolve_wgl_functions(hInst);
     // init ogl
     init_opengl(device_context);
+    resolve_global_gl_funcs();
 }
 
 bool Window::run()
@@ -205,16 +202,15 @@ bool Window::run()
         TranslateMessage(&msg);
         DispatchMessage(&msg);
     }
-    // glViewport(0, 0, 800, 600);
-    static float b = 0.0f;
-    b = std::clamp<float>(std::abs(std::sinf(b += 0.01)), 0.f, 1.f);
-    glClearColor(0.0f, 0.5, b, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
-    SwapBuffers(device_context);
+ 
     return running;
 }
 Window::~Window()
 {
     ReleaseDC(hwnd, device_context);
+}
+
+void Window::swap_buffers(){
+    SwapBuffers(device_context);
 }
 }
