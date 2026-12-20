@@ -1,11 +1,13 @@
 #include <Windows.h>
 #include <iostream>
 #include <sysinfoapi.h>
+#include <utility>
 
 #include "engine/core/error.h"
 #include "engine/core/exception.h"
 #include "engine/core/log.h"
 #include "engine/platform/win32_window.h"
+#include "behaviour_tree.h"
 
 #include "NPC.h"
 #include "world.h"
@@ -33,8 +35,19 @@ bool run_headless()
     return false;
 };
 
+
+BTStatus run_bt(BehaviourTree& bt){
+    return bt.tick();
+}
+
 int main(int argc, char **argv)
 {
+    WaitTicks wait3{3};
+    BehaviourTree bt;
+    bt.head = &wait3;
+
+    // bt.head = ;
+
     int width = 720;
     int height = 560;
 
@@ -57,9 +70,16 @@ int main(int argc, char **argv)
         else
         {
             // headless sim
-            run_headless();
+            // run_headless();
+            while(true){
+                auto status = run_bt(bt);
+                if(status == BTStatus::SUCCESS || status == BTStatus::FAILURE){
+                    break;
+                }
+            }
         }
     }
+    
     catch (const automata::Exception &e)
     {
         std::println("{}", e);

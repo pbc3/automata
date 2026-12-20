@@ -12,6 +12,8 @@ add_executable(automata
     src/engine/core/log.cpp
     src/engine/platform/win32_window.cpp
     src/fyp/world.cpp
+    src/fyp/behaviour_tree.cpp
+    src/engine/core/opengl.h
 )
 
 target_include_directories(automata PRIVATE
