@@ -1,4 +1,6 @@
 #pragma once
+#include <cmath> 
+
 namespace automata
 {
 struct Vec2
@@ -25,6 +27,17 @@ struct Vec2
         s = 1.0 / s;
         return {x * s, y * s};
     }
+    float length(){
+        return std::hypot(x,y);
+    }
+    Vec2 normalised(){
+        float z = length();
+        if(z == 0.0f){
+            //isnearlyzero() replace with
+            return {0.f,0.f};
+        }
+        return {x/z, y/z};
+    }
     Vec2 &operator+=(Vec2 rhs)
     {
         x += rhs.x;
@@ -49,6 +62,9 @@ struct Vec2
         x *= s;
         y *= s;
         return *this;
+    }
+    bool operator>=(Vec2 rhs){
+        return this->x >= rhs.x && this->y >= rhs.y;
     }
 };
 };

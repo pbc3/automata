@@ -15,20 +15,16 @@
 #include "NPC.h"
 #include "world.h"
 
-bool run_headless()
-{
-    World world;
-    NPC agent;
-    world.tick = 0;
-    agent.world_pos = {0, 0};
-    agent.velocity = {120, 0};
-    world.agents.push_back(agent);
 
-    float dt = 1.f / 60.f;
+bool run_headless(World& world,std::vector<BehaviourTree>& behaviour_trees, float dt)
+{
     while (world.tick <= 120)
     {
-        world.update(dt);
-        std::println(
+      ExecutionContext execution_ctx{world.agents[0],world.tick,dt};
+      auto status = behaviour_trees[0].tick(execution_ctx);
+      world.update(dt);
+      std::cout << "status : " << static_cast<int>(status) << "\n";
+      std::println(
             "Tick: {:d}, enemy position: {:f},{:f}",
             world.tick,
             world.agents[0].world_pos.x,
@@ -39,16 +35,27 @@ bool run_headless()
 };
 
 
-BTStatus run_bt(BehaviourTree& bt){
-    return bt.tick();
-}
 
 int main(int argc, char **argv)
 {
+
+
+    World world;
+    NPC agent;
+    world.tick = 0;
+    agent.world_pos = {0, 0};
+    agent.velocity = {0, 0};
+    agent.acceleration = {25.f,25.f};
+    world.agents.push_back(agent);
+
     WaitTicks wait3{3};
     BehaviourTree bt;
-    bt.head = &wait3;
+    // bt.head = &wait3;
+    MoveTo moveToPos({120.f,60.f});
+    bt.head = &moveToPos;
+    std::vector<BehaviourTree> behaviour_trees{bt};
 
+    float dt = 1.f / 60.f;
     // bt.head = ;
 
     int width = 720;
@@ -77,12 +84,8 @@ int main(int argc, char **argv)
         else
         {
             // headless sim
-            // run_headless();
             while(true){
-                auto status = run_bt(bt);
-                if(status == BTStatus::SUCCESS || status == BTStatus::FAILURE){
-                    break;
-                }
+                run_headless(world,behaviour_trees,dt);
             }
         }
     }
