@@ -1,5 +1,5 @@
 #pragma once
-#include <cmath> 
+#include <cmath>
 
 namespace automata
 {
@@ -27,43 +27,52 @@ struct Vec2
         s = 1.0 / s;
         return {x * s, y * s};
     }
-    float length(){
-        return std::hypot(x,y);
+    float length()
+    {
+        return std::hypot(x, y);
     }
-    Vec2 normalised(){
+    Vec2 normalised()
+    {
         float z = length();
-        if(z == 0.0f){
-            //isnearlyzero() replace with
-            return {0.f,0.f};
+        if (z == 0.0f)
+        {
+            // isnearlyzero() replace with
+            return {0.f, 0.f};
         }
-        return {x/z, y/z};
+        return {x / z, y / z};
     }
-    Vec2 &operator+=(Vec2 rhs)
+    float distance(Vec2 rhs)
+    {
+        Vec2 to = rhs - *this;
+        return to.length();
+    }
+    Vec2& operator+=(Vec2 rhs)
     {
         x += rhs.x;
         y += rhs.y;
         return *this;
     }
-    Vec2 &operator-=(Vec2 rhs)
+    Vec2& operator-=(Vec2 rhs)
     {
         x -= rhs.x;
         y -= rhs.y;
         return *this;
     }
-    Vec2 &operator*=(float s)
+    Vec2& operator*=(float s)
     {
         x *= s;
         y *= s;
         return *this;
     }
-    Vec2 &operator/=(float s)
+    Vec2& operator/=(float s)
     {
         s = 1.0 / s;
         x *= s;
         y *= s;
         return *this;
     }
-    bool operator>=(Vec2 rhs){
+    bool operator>=(Vec2 rhs)
+    {
         return this->x >= rhs.x && this->y >= rhs.y;
     }
 };

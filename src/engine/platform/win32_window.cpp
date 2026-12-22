@@ -1,7 +1,6 @@
 #include "win32_window.h"
 #include "engine/core/opengl.h"
 
-
 bool running = true;
 
 PFNWGLCHOOSEPIXELFORMATARBPROC wglChoosePixelFormatARB;
@@ -30,7 +29,7 @@ LRESULT window_proc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 };
 
 template <class T>
-void resolve_gl_function(T &fpn, const char *name)
+void resolve_gl_function(T& fpn, const char* name)
 {
     const auto addr = reinterpret_cast<T>(wglGetProcAddress(name));
     automata::ensure(addr, "Could not resolve wgl function : {}", name);
@@ -90,8 +89,9 @@ void resolve_wgl_functions(HINSTANCE instance)
     DestroyWindow(dummy_window);
 }
 
-void resolve_global_gl_funcs(){
-    #define RESOLVE(TYPE,NAME) resolve_gl_function(NAME,#NAME);
+void resolve_global_gl_funcs()
+{
+#define RESOLVE(TYPE, NAME) resolve_gl_function(NAME, #NAME);
     FOR_OGL_FUNC(RESOLVE);
 }
 
@@ -202,7 +202,7 @@ bool Window::run()
         TranslateMessage(&msg);
         DispatchMessage(&msg);
     }
- 
+
     return running;
 }
 Window::~Window()
@@ -210,7 +210,8 @@ Window::~Window()
     ReleaseDC(hwnd, device_context);
 }
 
-void Window::swap_buffers(){
+void Window::swap_buffers()
+{
     SwapBuffers(device_context);
 }
 }

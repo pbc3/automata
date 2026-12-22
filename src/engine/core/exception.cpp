@@ -2,7 +2,7 @@
 
 namespace automata
 {
-Exception::Exception(const std::string &what)
+Exception::Exception(const std::string& what)
     : std::runtime_error(what)
     , trace(std::stacktrace::current(1)) {};
 

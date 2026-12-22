@@ -1,60 +1,58 @@
 #include <Windows.h>
+#include <algorithm>
 #include <iostream>
 #include <mutex>
 #include <sysinfoapi.h>
 #include <utility>
-#include <algorithm>
 
-#include "engine/core/opengl.h"
+#include "behaviour_tree.h"
 #include "engine/core/error.h"
 #include "engine/core/exception.h"
 #include "engine/core/log.h"
+#include "engine/core/opengl.h"
 #include "engine/platform/win32_window.h"
-#include "behaviour_tree.h"
 
 #include "NPC.h"
 #include "world.h"
 
-
-bool run_headless(World& world,std::vector<BehaviourTree>& behaviour_trees, float dt)
+void update_world(World& world, std::vector<BehaviourTree>& behaviour_trees, float dt)
 {
-    while (world.tick <= 120)
-    {
-      ExecutionContext execution_ctx{world.agents[0],world.tick,dt};
-      auto status = behaviour_trees[0].tick(execution_ctx);
-      world.update(dt);
-      std::cout << "status : " << static_cast<int>(status) << "\n";
-      std::println(
-            "Tick: {:d}, enemy position: {:f},{:f}",
-            world.tick,
-            world.agents[0].world_pos.x,
-            world.agents[0].world_pos.y);
-        std::println("simulated time : {:f}", world.tick / 60.f);
-    }
-    return false;
+    ExecutionContext execution_ctx{world.agents[0], world.tick, dt};
+    auto status = behaviour_trees[0].tick(execution_ctx);
+    
+    world.update(dt);
+    std::cout << "status : " << static_cast<int>(status) << "\n";
+
+    std::println(
+        "Tick: {:d}, enemy position: {:f},{:f}", world.tick, world.agents[0].world_pos.x, world.agents[0].world_pos.y);
+    std::println("simulated time : {:f}", world.tick / 60.f);
 };
 
-
-
-int main(int argc, char **argv)
+int main(int argc, char** argv)
 {
-
 
     World world;
     NPC agent;
     world.tick = 0;
     agent.world_pos = {0, 0};
     agent.velocity = {0, 0};
-    agent.acceleration = {25.f,25.f};
+    agent.acceleration = {25.f, 25.f};
     world.agents.push_back(agent);
 
     WaitTicks wait3{3};
     BehaviourTree bt;
-    // bt.head = &wait3;
-    MoveTo moveToPos({120.f,60.f});
-    bt.head = &moveToPos;
-    std::vector<BehaviourTree> behaviour_trees{bt};
+    MoveTo moveToPos({-5.f, -15.f});
+    MoveTo move_2nd({120, 20.f});
 
+    Sequence move_seq;
+    move_seq.add_child(&wait3);
+    move_seq.add_child(&moveToPos);
+    move_seq.add_child(&move_2nd);
+
+    bt.head = &move_seq;
+
+
+    std::vector<BehaviourTree> behaviour_trees{bt};
     float dt = 1.f / 60.f;
     // bt.head = ;
 
@@ -75,7 +73,7 @@ int main(int argc, char **argv)
             glClearColor(0.8, 0.5, 0.4, 1.0f);
             while (window.run())
             {
-            // glViewport(0, 0, 800, 600);
+                // glViewport(0, 0, 800, 600);
                 glClear(GL_COLOR_BUFFER_BIT);
                 window.swap_buffers();
             }
@@ -84,13 +82,16 @@ int main(int argc, char **argv)
         else
         {
             // headless sim
-            while(true){
-                run_headless(world,behaviour_trees,dt);
+            while (true)
+            {
+                update_world(world, behaviour_trees, dt);
+                if (world.tick >= 3600)
+                    break;
             }
         }
     }
 
-    catch (const automata::Exception &e)
+    catch (const automata::Exception& e)
     {
         std::println("{}", e);
         return -1;

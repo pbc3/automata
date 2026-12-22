@@ -7,7 +7,7 @@
 namespace automata
 {
 template <class... Args>
-void ensure(bool predicate, std::string_view msg, Args &&...args)
+void ensure(bool predicate, std::string_view msg, Args&&... args)
 {
     if (!predicate)
     {

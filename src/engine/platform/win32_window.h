@@ -12,7 +12,6 @@
 #include "../external/opengl/wglext.h"
 #include "engine/core/error.h"
 
-
 LRESULT window_proc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void resolve_wgl_func();
 
