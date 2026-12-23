@@ -107,7 +107,7 @@ int main(int argc, char** argv)
         in vec3 vert_colour;
         out vec4 fragment_colour;
         void main(){
-            fragment_colour = vec4(vert_colour,1.0f);
+            fragment_colour = vec4(1.0f,0.0f,0.0f,1.0f);
         }
     )";
 
@@ -137,14 +137,31 @@ int main(int argc, char** argv)
             0.5f,-0.5f,0.0f,
             0.0f,0.5f,0.0f
         };
+
+        std::uint32_t VAO;
+        glGenVertexArrays(1,&VAO);
+        glBindVertexArray(VAO);
+
+        std::uint32_t VBO;
+        glGenBuffers(1,&VBO);
+        glBindBuffer(GL_ARRAY_BUFFER,VBO);
+        glBufferData(GL_ARRAY_BUFFER,sizeof(verts),verts,GL_STATIC_DRAW);
+        glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,3 * sizeof(float),(void*)0);
+        glEnableVertexAttribArray(0);
+        
+        glUseProgram(shader_program);
+
         if (!headless)
         {
             
-            glClearColor(0.8, 0.5, 0.4, 1.0f);
+            glClearColor(0.0, 0.0f, 0.0, 1.0f);
             while (window.run())
             {
                 // glViewport(0, 0, 800, 600);
                 glClear(GL_COLOR_BUFFER_BIT);
+                glUseProgram(shader_program);
+                glBindVertexArray(VAO);
+                glDrawArrays(GL_TRIANGLES,0,3);
                 window.swap_buffers();
             }
         }
