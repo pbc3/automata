@@ -1,5 +1,6 @@
 #include <Windows.h>
 #include <algorithm>
+#include <gl/gl.h>
 #include <iostream>
 #include <mutex>
 #include <sysinfoapi.h>
@@ -13,6 +14,7 @@
 #include "engine/platform/win32_window.h"
 
 #include "NPC.h"
+#include "opengl/glext.h"
 #include "world.h"
 
 void update_world(World& world, std::vector<BehaviourTree>& behaviour_trees, float dt)
@@ -28,8 +30,36 @@ void update_world(World& world, std::vector<BehaviourTree>& behaviour_trees, flo
     std::println("simulated time : {:f}", world.tick / 60.f);
 };
 
+std::uint32_t compile_shader(const char* shader_src, GLenum shader_type){
+    std::uint32_t shader;
+    shader = glCreateShader(shader_type);
+    glShaderSource(shader,1,&shader_src,NULL);
+    glCompileShader(shader);
+    GLint compiled;
+    glGetShaderiv(shader,GL_COMPILE_STATUS,&compiled);
+    const char* type; 
+    if(shader_type == GL_FRAGMENT_SHADER){
+        type = "Fragment";
+    }
+    else if(shader_type == GL_VERTEX_SHADER){
+        type = "Vertex";
+    }
+    automata::ensure(compiled == GL_TRUE, "Failed to compile {:s} shader",type);
+    automata::log::info(std::format("{:s} Shader compiled with status : {:s}",type, compiled == GL_TRUE ? "GL_TRUE" : "GL_FALSE"));
+    return shader;
+}
+
 int main(int argc, char** argv)
 {
+    bool headless = false;
+    if (argc >= 2 && std::strcmp(argv[1], "--headless") == 0)
+    {
+        headless = true;
+    }
+
+    int width = 720;
+    int height = 560;
+
 
     World world;
     NPC agent;
@@ -56,20 +86,60 @@ int main(int argc, char** argv)
     float dt = 1.f / 60.f;
     // bt.head = ;
 
-    int width = 720;
-    int height = 560;
 
-    bool headless = false;
-    if (argc >= 2 && std::strcmp(argv[1], "--headless") == 0)
-    {
-        headless = true;
-    }
+    // static constexpr auto vert_path = R"(shaders/vertex_shader.glsl)";
+    // static constexpr auto frag_path = R"(shaders/fragment_shader.glsl)";
+    static constexpr auto vertex_src = R"(
+        #version 460 core
+        layout(location = 0) in vec3 position;
+        layout(location = 1) in vec3 colour;
+
+        out vec3 vert_colour;
+
+        void main(){
+            gl_Position = vec4(position, 1.0);
+            vert_colour = colour;
+        }
+    )";
+
+    static constexpr auto fragment_src = R"(
+        #version 460 core
+        in vec3 vert_colour;
+        out vec4 fragment_colour;
+        void main(){
+            fragment_colour = vec4(vert_colour,1.0f);
+        }
+    )";
+
 
     try
     {
+        // resolving functions happens inside window constructor for now, dont use any opengl funcs before
+        automata::Window window(width, height);
+        std::uint32_t vertex_shader = compile_shader(vertex_src,GL_VERTEX_SHADER);
+        std::uint32_t fragment_shader = compile_shader(fragment_src,GL_FRAGMENT_SHADER);
+
+        std::uint32_t shader_program;
+        shader_program = glCreateProgram();
+
+        glAttachShader(shader_program,vertex_shader);
+        glAttachShader(shader_program,fragment_shader);
+        glLinkProgram(shader_program);
+
+        int success;
+        glGetProgramiv(shader_program,GL_LINK_STATUS,&success);
+        automata::ensure(success == GL_TRUE, "Failed to link program");
+
+
+
+        float verts[] = {
+            -0.5f,-0.5f,0.0f,
+            0.5f,-0.5f,0.0f,
+            0.0f,0.5f,0.0f
+        };
         if (!headless)
         {
-            automata::Window window(width, height);
+            
             glClearColor(0.8, 0.5, 0.4, 1.0f);
             while (window.run())
             {

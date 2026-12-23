@@ -42,7 +42,7 @@ BTStatus WaitTicks::update(ExecutionContext& execution_ctx)
     return BTStatus::RUNNING;
 }
 
-const float PATHFINDING_DISTANCE_THRESHOLD = 0.5f;
+
 
 MoveTo::MoveTo(automata::Vec2 goal_pos)
     : m_GoalPos(goal_pos) {};

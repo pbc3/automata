@@ -6,6 +6,8 @@
 #include <iostream>
 #include <vector>
 
+constexpr float PATHFINDING_DISTANCE_THRESHOLD = 0.5f;
+
 enum class BTStatus
 {
     INVALID = 0, // meaning hasnt started yet?
