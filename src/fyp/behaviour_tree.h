@@ -17,6 +17,19 @@ enum class BTStatus
     ABORTED = 4
 };
 
+constexpr std::string_view to_string(BTStatus status) noexcept
+{
+    switch (status)
+    {
+        case BTStatus::INVALID: return "INVALID";
+        case BTStatus::RUNNING: return "RUNNING";
+        case BTStatus::FAILURE: return "FAILURE";
+        case BTStatus::SUCCESS: return "SUCCESS";
+        case BTStatus::ABORTED: return "ABORTED";
+    }
+    return "UNKNOWN";
+}
+
 struct ExecutionContext
 {
     NPC& agent;
@@ -49,8 +62,10 @@ struct Node
     void reset()
     {
         automata::ensure(m_Status != BTStatus::RUNNING, "status is running during a attempted reset");
+        on_reset();
         m_Status = BTStatus::INVALID;
     }
+    virtual void on_reset(){};
     // tick - manages lifecycle of a node, abstracted from specific behaviour.
     BTStatus tick(ExecutionContext& execution_ctx);
 };
@@ -84,6 +99,7 @@ struct Composite : Node
     virtual void add_child(Node* child);
     virtual void remove_child();
     virtual void clear_children();
+    virtual void on_reset();
 };
 
 struct Sequence : Composite

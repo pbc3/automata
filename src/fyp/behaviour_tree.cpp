@@ -3,12 +3,17 @@
 
 BTStatus Node::tick(ExecutionContext& execution_ctx)
 {
+    // if aborted - dont run
     if (m_Status == BTStatus::ABORTED)
     {
         // on_exit(BTStatus::ABORTED);
         automata::log::info("Node is aborted");
         return m_Status;
     }
+    if(m_Status == BTStatus::SUCCESS || m_Status == BTStatus::FAILURE){
+        return m_Status;
+    }
+    // if invalid, call on enter...?
     if (m_Status == BTStatus::INVALID)
     {
         on_enter(execution_ctx);
@@ -67,12 +72,19 @@ void MoveTo::on_enter(ExecutionContext& ctx){
 void MoveTo::on_exit(BTStatus status, ExecutionContext& ctx)
 {
     // ctx.agent.acceleration = {};
+    automata::log::info(std::format("Exited Move to, reached our goal of {:f},{:f}", m_GoalPos.x,m_GoalPos.y));
     ctx.agent.velocity = {};
 }
 
 void Composite::add_child(Node* child)
 {
     m_Children.push_back(child);
+}
+
+void Composite::on_reset(){
+    for(auto* child : m_Children){
+        child->reset();
+    }
 }
 void Composite::remove_child() {
     //
@@ -88,9 +100,7 @@ void Sequence::on_enter(ExecutionContext& execution_ctx)
 }
 BTStatus Sequence::update(ExecutionContext& execution_ctx)
 {
-    if(m_Status == BTStatus::ABORTED){
-        return BTStatus::ABORTED;
-    }
+    std::cout << "current child : " << m_CurrentChildIdx << "\n";
     if(m_CurrentChildIdx >= m_Children.size()){
         // children all returned success in this case, so the sequence completed successfully
         return BTStatus::SUCCESS;

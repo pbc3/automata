@@ -21,9 +21,9 @@ void update_world(World& world, std::vector<BehaviourTree>& behaviour_trees, flo
 {
     ExecutionContext execution_ctx{world.agents[0], world.tick, dt};
     auto status = behaviour_trees[0].tick(execution_ctx);
-    
+    if(status == BTStatus::SUCCESS){behaviour_trees[0].head->reset();}
     world.update(dt);
-    std::cout << "status : " << static_cast<int>(status) << "\n";
+    std::cout << "status : " << to_string(status) << "\n";
 
     std::println(
         "Tick: {:d}, enemy position: {:f},{:f}", world.tick, world.agents[0].world_pos.x, world.agents[0].world_pos.y);
@@ -49,6 +49,12 @@ std::uint32_t compile_shader(const char* shader_src, GLenum shader_type){
     return shader;
 }
 
+struct Vertex{
+    automata::Vec3 pos;
+    automata::Vec3 colour;
+};
+
+
 int main(int argc, char** argv)
 {
     bool headless = false;
@@ -71,15 +77,20 @@ int main(int argc, char** argv)
 
     WaitTicks wait3{3};
     BehaviourTree bt;
-    MoveTo moveToPos({-5.f, -15.f});
-    MoveTo move_2nd({120, 20.f});
+    MoveTo moveToPos({-5.f, -6.f});
+    MoveTo move_2nd({0.f, 0.f});
 
     Sequence move_seq;
-    move_seq.add_child(&wait3);
+    // move_seq.add_child(&wait3);
     move_seq.add_child(&moveToPos);
     move_seq.add_child(&move_2nd);
+    WaitTicks wait(3);
 
-    bt.head = &move_seq;
+    Sequence sequence;
+    sequence.add_child(&wait);
+    sequence.add_child(&move_2nd);
+    sequence.add_child(&moveToPos);
+    bt.head = &sequence;
 
 
     std::vector<BehaviourTree> behaviour_trees{bt};
@@ -107,7 +118,7 @@ int main(int argc, char** argv)
         in vec3 vert_colour;
         out vec4 fragment_colour;
         void main(){
-            fragment_colour = vec4(1.0f,0.0f,0.0f,1.0f);
+            fragment_colour = vec4(vert_colour,1.0f);
         }
     )";
 
@@ -132,23 +143,28 @@ int main(int argc, char** argv)
 
 
 
-        float verts[] = {
-            -0.5f,-0.5f,0.0f,
-            0.5f,-0.5f,0.0f,
-            0.0f,0.5f,0.0f
-        };
+        Vertex quad3 = {{-0.5f,-0.5f,0.0f},{1.0f,0.0f,0.0f}};
+        Vertex quad4 = { {0.5f,-0.5f,0.0f},{0.0f,1.0f,0.0f}};
+        Vertex top = {{0.0f,0.5f,0.0f},{0.0f,.0f,1.0f}};
+        Vertex tri[] = {quad3,quad4,top};
+
 
         std::uint32_t VAO;
         glGenVertexArrays(1,&VAO);
         glBindVertexArray(VAO);
 
         std::uint32_t VBO;
+        // explain this
         glGenBuffers(1,&VBO);
         glBindBuffer(GL_ARRAY_BUFFER,VBO);
-        glBufferData(GL_ARRAY_BUFFER,sizeof(verts),verts,GL_STATIC_DRAW);
-        glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,3 * sizeof(float),(void*)0);
+        glBufferData(GL_ARRAY_BUFFER,sizeof(tri),tri,GL_STATIC_DRAW);
+        // position
+        glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,sizeof(Vertex),(void*)offsetof(Vertex,pos));
+        // colour
+        glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE,sizeof(Vertex), (void*)offsetof(Vertex,colour));
+
+        glEnableVertexAttribArray(1);
         glEnableVertexAttribArray(0);
-        
         glUseProgram(shader_program);
 
         if (!headless)
@@ -172,7 +188,7 @@ int main(int argc, char** argv)
             while (true)
             {
                 update_world(world, behaviour_trees, dt);
-                if (world.tick >= 3600)
+                if (world.tick >= 2500)
                     break;
             }
         }

@@ -76,4 +76,8 @@ struct Vec2
         return this->x >= rhs.x && this->y >= rhs.y;
     }
 };
+
+    struct Vec3{
+        float x,y,z;
+    };
 };
