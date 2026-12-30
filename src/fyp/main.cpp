@@ -11,6 +11,7 @@
 #include "engine/core/exception.h"
 #include "engine/core/log.h"
 #include "engine/core/opengl.h"
+#include "engine/core/shader.h"
 #include "engine/platform/win32_window.h"
 
 #include "NPC.h"
@@ -127,14 +128,14 @@ int main(int argc, char** argv)
     {
         // resolving functions happens inside window constructor for now, dont use any opengl funcs before
         automata::Window window(width, height);
-        std::uint32_t vertex_shader = compile_shader(vertex_src,GL_VERTEX_SHADER);
-        std::uint32_t fragment_shader = compile_shader(fragment_src,GL_FRAGMENT_SHADER);
+        automata::Shader vertex_shader(vertex_src, automata::ShaderType::VERTEX);
+        automata::Shader fragment_shader(fragment_src,automata::ShaderType::FRAGMENT);
 
         std::uint32_t shader_program;
         shader_program = glCreateProgram();
 
-        glAttachShader(shader_program,vertex_shader);
-        glAttachShader(shader_program,fragment_shader);
+        glAttachShader(shader_program,vertex_shader.m_Handle);
+        glAttachShader(shader_program,fragment_shader.m_Handle);
         glLinkProgram(shader_program);
 
         int success;

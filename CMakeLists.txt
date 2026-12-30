@@ -14,6 +14,7 @@ add_executable(automata
     src/fyp/world.cpp
     src/fyp/behaviour_tree.cpp
     src/engine/core/opengl.h
+    src/engine/core/shader.cpp
 )
 
 target_include_directories(automata PRIVATE

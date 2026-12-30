@@ -99,6 +99,7 @@ struct Composite : Node
     virtual void remove_child();
     virtual void clear_children();
     virtual void on_reset();
+    void on_abort(ExecutionContext& execution_ctx);
 };
 
 struct Sequence : Composite
