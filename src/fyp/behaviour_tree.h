@@ -52,13 +52,11 @@ struct Node
         {
             return;
         }
-
-        if (m_Status == BTStatus::RUNNING)
-        {
-            on_exit(BTStatus::ABORTED, execution_ctx);
-            m_Status = BTStatus::ABORTED;
-        }
+        on_abort(execution_ctx);
+        on_exit(BTStatus::ABORTED, execution_ctx);
+        m_Status = BTStatus::ABORTED;
     }
+    virtual void on_abort(ExecutionContext& execution_ctx){};
     void reset()
     {
         automata::ensure(m_Status != BTStatus::RUNNING, "status is running during a attempted reset");
@@ -66,6 +64,7 @@ struct Node
         m_Status = BTStatus::INVALID;
     }
     virtual void on_reset(){};
+    
     // tick - manages lifecycle of a node, abstracted from specific behaviour.
     BTStatus tick(ExecutionContext& execution_ctx);
 };

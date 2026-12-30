@@ -94,6 +94,11 @@ void Composite::clear_children()
     m_Children.clear();
 };
 
+void Composite::on_abort(ExecutionContext& execution_ctx){
+    for(auto* child : m_Children){
+        child->abort(execution_ctx);
+    }
+}
 void Sequence::on_enter(ExecutionContext& execution_ctx)
 {
     
