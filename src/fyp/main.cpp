@@ -31,24 +31,6 @@ void update_world(World& world, std::vector<BehaviourTree>& behaviour_trees, flo
     std::println("simulated time : {:f}", world.tick / 60.f);
 };
 
-std::uint32_t compile_shader(const char* shader_src, GLenum shader_type){
-    std::uint32_t shader;
-    shader = glCreateShader(shader_type);
-    glShaderSource(shader,1,&shader_src,NULL);
-    glCompileShader(shader);
-    GLint compiled;
-    glGetShaderiv(shader,GL_COMPILE_STATUS,&compiled);
-    const char* type; 
-    if(shader_type == GL_FRAGMENT_SHADER){
-        type = "Fragment";
-    }
-    else if(shader_type == GL_VERTEX_SHADER){
-        type = "Vertex";
-    }
-    automata::ensure(compiled == GL_TRUE, "Failed to compile {:s} shader",type);
-    automata::log::info(std::format("{:s} Shader compiled with status : {:s}",type, compiled == GL_TRUE ? "GL_TRUE" : "GL_FALSE"));
-    return shader;
-}
 
 struct Vertex{
     automata::Vec3 pos;
@@ -80,13 +62,11 @@ int main(int argc, char** argv)
     BehaviourTree bt;
     MoveTo moveToPos({-5.f, -6.f});
     MoveTo move_2nd({0.f, 0.f});
-
     Sequence move_seq;
     // move_seq.add_child(&wait3);
     move_seq.add_child(&moveToPos);
     move_seq.add_child(&move_2nd);
     WaitTicks wait(3);
-
     Sequence sequence;
     sequence.add_child(&wait);
     sequence.add_child(&move_2nd);
@@ -96,7 +76,6 @@ int main(int argc, char** argv)
 
     std::vector<BehaviourTree> behaviour_trees{bt};
     float dt = 1.f / 60.f;
-    // bt.head = ;
 
 
     // static constexpr auto vert_path = R"(shaders/vertex_shader.glsl)";
@@ -122,7 +101,6 @@ int main(int argc, char** argv)
             fragment_colour = vec4(vert_colour,1.0f);
         }
     )";
-
 
     try
     {
